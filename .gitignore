@@ -1,0 +1,14 @@
+# Entornos y caché
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Modelos entrenados
+*.keras
+*.h5
+*.weights.h5
+
+# Archivos temporales
+.DS_Store
+Thumbs.db

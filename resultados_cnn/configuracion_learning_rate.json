@@ -1,0 +1,8 @@
+{
+    "learning_rate_seleccionado": 8.969686827638633e-05,
+    "learning_rate_inicial_referencia": 0.001,
+    "numero_trials": 4,
+    "epocas_maximas_busqueda": 5,
+    "early_stopping_patience": 3,
+    "metrica_objetivo": "val_accuracy"
+}
