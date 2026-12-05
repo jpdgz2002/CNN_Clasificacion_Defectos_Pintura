@@ -12,3 +12,6 @@ venv/
 # Archivos temporales
 .DS_Store
 Thumbs.db
+
+# Dataset original de Roboflow
+1.7-1/
