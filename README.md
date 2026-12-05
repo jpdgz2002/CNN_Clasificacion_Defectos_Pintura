@@ -230,7 +230,6 @@ CNN_Clasificacion_Defectos_Pintura/
 ```
 
 ## Autor
-
 Proyecto académico y de experimentación en Deep Learning.
 
 **Herramientas principales:** Python, TensorFlow y Keras.
