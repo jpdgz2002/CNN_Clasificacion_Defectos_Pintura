@@ -1,108 +1,216 @@
-# Clasificación de defectos en recubrimientos industriales mediante CNN
+# Clasificación de defectos superficiales en recubrimientos industriales mediante CNN
 
 ## Descripción del proyecto
 
-Este proyecto explora el uso de redes neuronales convolucionales (CNN) para la clasificación automática de defectos superficiales en recubrimientos industriales mediante imágenes RGB.
+Este proyecto explora la aplicación de redes neuronales convolucionales (CNN) para la clasificación automática de defectos superficiales presentes en recubrimientos industriales, utilizando imágenes RGB.
 
-Se implementan y comparan diferentes configuraciones de una CNN con el propósito de comprender cómo influyen distintas decisiones de arquitectura, regularización y optimización en el desempeño del modelo.
+El trabajo comprende la adquisición y exploración de un conjunto de datos de defectos de pintura mediante **Roboflow**, el procesamiento de anotaciones en formato COCO, la extracción de regiones de interés (*Region of Interest*, ROI), la preparación de imágenes para clasificación y el entrenamiento de diferentes arquitecturas de CNN mediante TensorFlow y Keras.
 
-El proyecto hace parte de un proceso de aprendizaje y experimentación en Deep Learning, con una posible aplicación en sistemas de inspección visual de recubrimientos industriales.
+Se estudian distintas configuraciones de arquitectura, regularización y optimización para analizar su influencia en el desempeño de clasificación y en la identificación de diferentes tipos de defectos.
 
-## Objetivo
+El proyecto constituye una etapa de experimentación en visión artificial y Deep Learning, orientada a comprender las posibilidades y limitaciones de la inspección visual automatizada de superficies pintadas.
 
-Desarrollar y evaluar modelos de redes neuronales convolucionales capaces de clasificar diferentes tipos de defectos presentes en superficies pintadas.
+## Objetivos
 
-Adicionalmente, estudiar el efecto de diferentes estrategias de entrenamiento sobre el rendimiento, la capacidad de generalización y la identificación individual de cada categoría de defecto.
+- Explorar y preparar un conjunto de imágenes de defectos en recubrimientos industriales.
+- Procesar anotaciones de detección de objetos para extraer regiones correspondientes a defectos superficiales.
+- Construir un conjunto de datos de clasificación a partir de las regiones de interés extraídas.
+- Implementar y comparar diferentes configuraciones de redes neuronales convolucionales.
+- Analizar el comportamiento de los modelos mediante métricas globales y métricas por categoría.
+- Identificar las principales dificultades de clasificación y oportunidades de mejora.
 
-## Clases de clasificación
+## Dataset
 
-El modelo trabaja con cuatro categorías de defectos:
+### Fuente de datos
+
+Las imágenes se obtuvieron mediante la API de **Roboflow**, utilizando el proyecto `1.7`, perteneciente al workspace `juan-pablo-diaz-gonzalez`.
+
+La versión utilizada corresponde a la versión 1 del proyecto, descargada en formato COCO (*Common Objects in Context*).
+
+| Característica | Descripción |
+|---|---|
+| Plataforma | Roboflow |
+| Proyecto | 1.7 |
+| Versión | 1 |
+| Tipo de anotación | Object Detection |
+| Formato de exportación | COCO |
+| Imágenes originales | 1.675 |
+| Clases con anotaciones | 7 |
+
+### Distribución del conjunto de datos
+
+El conjunto original está organizado en tres particiones:
+
+| Partición | Número de imágenes |
+|---|---:|
+| Train | 1.424 |
+| Validation | 168 |
+| Test | 83 |
+| **Total** | **1.675** |
+
+### Categorías originales
+
+El proyecto de Roboflow contiene las siguientes categorías:
 
 | Clase | Descripción |
 |---|---|
-| `SCRATCH` | Rayaduras o arañazos en la superficie. |
-| `SOLVENTPOP` | Defectos asociados a la aparición de pequeñas ampollas o poros relacionados con el solvente. |
-| `SAG` | Descolgamiento o escurrimiento de pintura. |
+| `BLISTERING` | Ampollamiento o formación de ampollas en el recubrimiento. |
+| `BUBBLES` | Formación de burbujas superficiales. |
+| `FISHEYE` | Defectos con apariencia de ojo de pez. |
 | `ORANGEPEEL` | Textura superficial irregular similar a la cáscara de naranja. |
+| `SAG` | Descolgamiento o escurrimiento de pintura. |
+| `SCRATCH` | Rayaduras o arañazos en la superficie. |
+| `SOLVENTPOP` | Poros o pequeñas cavidades asociados a la liberación de solventes. |
 
-## Tecnologías utilizadas
+## Preparación y procesamiento de imágenes
 
-- Python
-- TensorFlow
-- Keras
-- Keras Tuner
-- NumPy
-- Pandas
-- Matplotlib
-- Scikit-learn
-- Jupyter Notebook
-- Visual Studio Code
+El dataset original utiliza anotaciones de detección de objetos en formato COCO. Estas anotaciones proporcionan información sobre la ubicación de los defectos mediante cajas delimitadoras (*bounding boxes*).
 
-## Arquitectura y experimentos
+A partir de esta información se desarrolló un procedimiento para transformar el conjunto de detección en uno de clasificación de imágenes.
 
-Se implementaron cuatro experimentos para estudiar diferentes aspectos del entrenamiento de redes neuronales convolucionales.
+El procesamiento comprende:
+
+1. Conexión al workspace y al proyecto mediante la API de Roboflow.
+2. Descarga de la versión 1 del dataset en formato COCO.
+3. Exploración de imágenes, anotaciones y categorías.
+4. Visualización de las cajas delimitadoras sobre las imágenes originales.
+5. Selección de cuatro categorías para los experimentos de clasificación.
+6. Extracción de regiones de interés utilizando las coordenadas de las anotaciones.
+7. Redimensionamiento de los recortes a 224 × 224 píxeles.
+8. Aplicación de técnicas de aumento de datos para equilibrar las categorías del conjunto de entrenamiento.
+
+### Categorías seleccionadas
+
+Para los experimentos de clasificación se seleccionaron cuatro categorías:
+
+- `SCRATCH`
+- `SOLVENTPOP`
+- `SAG`
+- `ORANGEPEEL`
+
+Las categorías `BLISTERING`, `BUBBLES` y `FISHEYE` no se incluyeron en esta etapa de experimentación.
+
+### Extracción de regiones de interés
+
+Se utilizaron las coordenadas de las cajas delimitadoras del formato COCO para extraer los recortes correspondientes a cada defecto.
+
+Cada región extraída se convirtió a RGB y se redimensionó a 224 × 224 píxeles.
+
+Este procedimiento permite construir un conjunto de imágenes centradas en los defectos, facilitando el entrenamiento de modelos de clasificación.
+
+### Balanceo del conjunto de entrenamiento
+
+Se estableció un objetivo de 780 imágenes por categoría mediante la extracción de recortes originales y la aplicación de aumentación de datos cuando fue necesario.
+
+| Categoría | Recortes originales | Imágenes aumentadas | Total |
+|---|---:|---:|---:|
+| `SCRATCH` | 780 | 0 | 780 |
+| `SOLVENTPOP` | 664 | 116 | 780 |
+| `SAG` | 438 | 342 | 780 |
+| `ORANGEPEEL` | 397 | 383 | 780 |
+| **Total** | **2.279** | **841** | **3.120** |
+
+*Nota: la tabla anterior corresponde a los conteos registrados durante el procesamiento. La carga efectiva del directorio de entrenamiento reportó 3.004 archivos: 780 para SCRATCH, 664 para SOLVENTPOP, 780 para SAG y 780 para ORANGEPEEL. La diferencia corresponde a que los conteos de aumentación y los archivos generados deben verificarse conjuntamente antes de considerar definitivo el balanceo.*
+
+Las técnicas de aumentación implementadas incluyen:
+
+- Volteo horizontal (*RandomFlip*).
+- Rotación aleatoria (*RandomRotation*).
+- Zoom aleatorio (*RandomZoom*).
+- Variación de brillo (*RandomBrightness*).
+- Variación de contraste (*RandomContrast*).
+
+La aumentación se aplicó durante la preparación del conjunto de entrenamiento.
+
+### Conjunto de validación
+
+Las regiones de interés también se extrajeron de las anotaciones de validación, manteniendo las imágenes originales de esta partición sin aumentación artificial.
+
+El conjunto resultante contiene 233 recortes distribuidos de la siguiente manera:
+
+| Categoría | Recortes de validación |
+|---|---:|
+| `ORANGEPEEL` | 80 |
+| `SAG` | 18 |
+| `SCRATCH` | 119 |
+| `SOLVENTPOP` | 16 |
+| **Total** | **233** |
+
+Es importante señalar que el conjunto de validación conserva un desbalance considerable entre categorías.
+
+## Arquitecturas y experimentos
+
+Se implementaron cuatro experimentos basados en redes neuronales convolucionales.
 
 ### 1. CNN original (Baseline)
 
-Arquitectura secuencial compuesta por tres bloques convolucionales con filtros de 32, 64 y 128, capas de agrupamiento (MaxPooling), una capa densa de 128 neuronas, Dropout y una capa de salida Softmax para la clasificación multiclase.
+Se implementó una arquitectura secuencial mediante Keras, compuesta por:
+
+- Tres bloques convolucionales con 32, 64 y 128 filtros.
+- Capas MaxPooling2D.
+- Capa Flatten.
+- Capa Dense de 128 neuronas.
+- Regularización Dropout de 0.5.
+- Capa de salida Softmax para cuatro categorías.
 
 ### 2. CNN con regularización L1
 
-Se incorpora regularización L1 en los pesos de las capas para estudiar su efecto sobre la complejidad del modelo, el sobreajuste (*overfitting*) y la capacidad de generalización.
+Se incorporó regularización L1 para estudiar su influencia en la complejidad del modelo, el sobreajuste y la capacidad de generalización.
 
 ### 3. Búsqueda de Learning Rate
 
-Se utiliza Keras Tuner mediante una búsqueda aleatoria (*Random Search*) para explorar diferentes valores de tasa de aprendizaje.
+Se utilizó Keras Tuner mediante una búsqueda aleatoria (*Random Search*) para explorar diferentes valores de tasa de aprendizaje.
 
-La búsqueda utiliza `val_accuracy` como métrica objetivo y permite identificar una configuración de aprendizaje según el desempeño obtenido durante la validación.
+La búsqueda empleó `val_accuracy` como métrica objetivo.
+
+Se configuraron cuatro pruebas (*trials*) y un máximo de cinco épocas para la búsqueda, complementadas con EarlyStopping.
 
 ### 4. CNN con Functional API
 
-Se implementa una arquitectura equivalente a la CNN original utilizando la API funcional de Keras.
+Se implementó una arquitectura equivalente a la CNN original utilizando la API funcional de Keras.
 
-Este experimento permite explorar otra forma de construir modelos y representar sus conexiones, manteniendo una arquitectura comparable con el modelo secuencial original.
+Este experimento permite comparar dos formas de construcción de modelos manteniendo una arquitectura convolucional comparable.
 
-## Preprocesamiento
+## Preprocesamiento y entrenamiento
 
-- Redimensionamiento de imágenes a 224 × 224 píxeles.
-- Normalización de valores de píxeles mediante una capa `Rescaling(1./255)`.
-- Organización de los datos en conjuntos de entrenamiento y validación.
-- Clasificación multiclase mediante etiquetas enteras.
-- Función de pérdida `sparse_categorical_crossentropy`.
-- Función de activación Softmax en la capa de salida.
+Los parámetros principales utilizados fueron:
+
+| Parámetro | Configuración |
+|---|---|
+| Tamaño de entrada | 224 × 224 píxeles |
+| Canales | 3 (RGB) |
+| Batch size | 32 |
+| Seed | 42 |
+| Normalización | `Rescaling(1./255)` |
+| Optimizador | Adam |
+| Función de pérdida | `sparse_categorical_crossentropy` |
+| Activación de salida | Softmax |
+| Número de categorías | 4 |
+
+Los modelos se entrenaron utilizando los conjuntos de entrenamiento y validación preparados previamente.
 
 ## Evaluación
 
-Los modelos se evaluaron utilizando las siguientes métricas:
+Se utilizaron diferentes métricas para analizar el comportamiento de los modelos:
 
 - Accuracy de entrenamiento.
 - Accuracy de validación.
 - Loss de entrenamiento.
 - Loss de validación.
-- Precision por clase.
-- Recall por clase.
-- F1-score por clase.
+- Precision.
+- Recall.
+- F1-score.
 - Matrices de confusión.
 - Falsos positivos (FP).
 - Falsos negativos (FN).
 
-Se generaron gráficas de Accuracy y Loss para analizar el comportamiento del aprendizaje durante las épocas de entrenamiento e identificar posibles comportamientos de sobreajuste.
+También se generaron gráficas de Accuracy y Loss para estudiar la evolución del entrenamiento e identificar posibles comportamientos de sobreajuste.
 
 ## Resultados experimentales
 
-Los cuatro modelos fueron evaluados sobre un conjunto de validación de 233 imágenes, distribuidas de la siguiente manera:
+### Comparación global de modelos
 
-| Clase | Cantidad de imágenes | Porcentaje |
-|---|---:|---:|
-| `SCRATCH` | 80 | 34.33 % |
-| `SOLVENTPOP` | 18 | 7.73 % |
-| `SAG` | 119 | 51.07 % |
-| `ORANGEPEEL` | 16 | 6.87 % |
-| **Total** | **233** | **100 %** |
-
-Se observa un desbalance entre las categorías, especialmente por la mayor representación de `SAG` y la menor cantidad de imágenes de `SOLVENTPOP` y `ORANGEPEEL`.
-
-### Comparación global de los modelos
+Los cuatro experimentos fueron evaluados sobre el conjunto de validación de 233 recortes.
 
 | Modelo | Épocas | Accuracy entrenamiento | Accuracy validación final | Mejor accuracy validación |
 |---|---:|---:|---:|---:|
@@ -111,98 +219,44 @@ Se observa un desbalance entre las categorías, especialmente por la mayor repre
 | Best Learning Rate | 5 | 68.71 % | 80.26 % | 84.55 % |
 | Functional API | 20 | 92.74 % | 85.41 % | 85.41 % |
 
-El modelo CNN Original alcanzó su mejor accuracy de validación en la época 11, con un 87.12 %.
+La CNN Original alcanzó su mejor accuracy de validación durante la época 11, con un 87.12 %.
 
-El modelo CNN con regularización L1 obtuvo un accuracy final de validación del 84.98 %, mientras que el modelo construido mediante Functional API alcanzó el mayor accuracy final de validación, con un 85.41 %.
+Por su parte, la arquitectura Functional API obtuvo el mayor accuracy al finalizar el entrenamiento, con un 85.41 %.
 
-El experimento de búsqueda de Learning Rate alcanzó un mejor accuracy de validación del 84.55 % durante la época 3.
+El experimento Best Learning Rate alcanzó un máximo de 84.55 % durante la tercera época. Mediante EarlyStopping se restauraron los pesos correspondientes a la mejor época.
 
-**Nota:** para el modelo Best Learning Rate, la matriz de confusión corresponde a una evaluación con 197 aciertos de 233 imágenes (84.55 %), mientras que el accuracy registrado al finalizar la quinta época fue de 80.26 %. Esta diferencia debe interpretarse teniendo en cuenta la restauración de los mejores pesos mediante EarlyStopping.
+### Análisis general
 
-### Desempeño por clase
+Los resultados muestran que las cuatro configuraciones lograron aprender características visuales relevantes para diferenciar los defectos seleccionados.
 
-La siguiente tabla presenta el F1-score obtenido por cada modelo para las cuatro categorías:
+Sin embargo, el accuracy global no es suficiente para determinar la capacidad de identificación de cada categoría, especialmente considerando el desbalance presente en el conjunto de validación.
 
-| Clase | CNN Original | CNN L1 | Best Learning Rate | Functional API |
-|---|---:|---:|---:|---:|
-| `SCRATCH` | 92.41 % | 94.81 % | 92.72 % | 95.42 % |
-| `SOLVENTPOP` | 20.00 % | 28.57 % | 0.00 % | 27.27 % |
-| `SAG` | 91.63 % | 91.77 % | 93.06 % | 92.11 % |
-| `ORANGEPEEL` | 62.75 % | 66.67 % | 63.41 % | 73.17 % |
-
-Los resultados muestran diferencias importantes entre las categorías:
-
-- `SCRATCH` presenta un desempeño elevado en los cuatro modelos.
-- `SAG` también obtiene resultados consistentes, con F1-score superiores al 91 %.
-- `ORANGEPEEL` presenta un desempeño intermedio, con mejores resultados en Functional API.
-- `SOLVENTPOP` es la categoría con mayores dificultades de clasificación en todos los experimentos.
-
-### Análisis de las matrices de confusión
-
-Las matrices de confusión permiten identificar los principales errores de clasificación.
-
-**CNN Original**
-
-- Identifica correctamente 73 de 80 imágenes `SCRATCH`.
-- Identifica correctamente 3 de 18 imágenes `SOLVENTPOP`.
-- Identifica correctamente 104 de 119 imágenes `SAG`.
-- Identifica correctamente las 16 imágenes `ORANGEPEEL`.
-
-Se observa una confusión importante de `SOLVENTPOP` con `ORANGEPEEL`, con 9 imágenes clasificadas incorrectamente en esta última categoría.
-
-**CNN con regularización L1**
-
-- Identifica correctamente 73 imágenes `SCRATCH`.
-- Identifica correctamente 6 imágenes `SOLVENTPOP`.
-- Identifica correctamente 106 imágenes `SAG`.
-- Identifica correctamente 13 imágenes `ORANGEPEEL`.
-
-La regularización L1 mejora el reconocimiento de `SOLVENTPOP` frente al modelo original, aunque todavía presenta dificultades para diferenciar esta categoría de `SAG` y `ORANGEPEEL`.
-
-**CNN con Best Learning Rate**
-
-- Identifica correctamente 70 imágenes `SCRATCH`.
-- No identifica correctamente ninguna imagen `SOLVENTPOP`.
-- Identifica correctamente 114 imágenes `SAG`.
-- Identifica correctamente 13 imágenes `ORANGEPEEL`.
-
-Este modelo obtiene el mayor número de aciertos en `SAG`, pero presenta una limitación importante al no reconocer imágenes de `SOLVENTPOP`.
-
-**CNN con Functional API**
-
-- Identifica correctamente 73 imágenes `SCRATCH`.
-- Identifica correctamente 6 imágenes `SOLVENTPOP`.
-- Identifica correctamente 105 imágenes `SAG`.
-- Identifica correctamente 15 imágenes `ORANGEPEEL`.
-
-Presenta el mejor F1-score para `ORANGEPEEL` y un desempeño elevado en `SCRATCH` y `SAG`. Sin embargo, mantiene dificultades para identificar `SOLVENTPOP`.
+Por esta razón, se requiere complementar la comparación global con una evaluación por clase, verificando previamente la correspondencia entre los índices numéricos de TensorFlow y los nombres de las categorías.
 
 ## Conclusiones
 
-1. **El desempeño global no representa necesariamente el comportamiento individual de cada clase.** Aunque los cuatro modelos alcanzaron accuracies de validación superiores al 80 %, las métricas por categoría muestran diferencias importantes en su capacidad de identificación.
+1. La combinación de Roboflow, anotaciones COCO y procesamiento de regiones de interés permitió transformar un conjunto de detección de defectos en uno de clasificación de imágenes.
 
-2. **`SOLVENTPOP` es el principal desafío de clasificación.** Los cuatro modelos presentan un F1-score bajo para esta categoría. El modelo Best Learning Rate no logró identificar correctamente ninguna de sus 18 imágenes de validación. Esto evidencia la necesidad de estudiar estrategias específicas para mejorar su reconocimiento.
+2. La extracción de regiones de interés permitió centrar los experimentos en las características visuales de cada defecto, en lugar de utilizar exclusivamente las imágenes completas.
 
-3. **El desbalance del conjunto de datos es un factor relevante.** Las categorías `SAG` y `SCRATCH` representan aproximadamente el 85.4 % de las imágenes de validación, mientras que `SOLVENTPOP` y `ORANGEPEEL` tienen una representación considerablemente menor. Esta distribución puede influir en el aprendizaje y en el comportamiento de los clasificadores.
+3. Los cuatro experimentos alcanzaron accuracies de validación superiores al 80 %, mostrando que las CNN pueden aprender patrones visuales relevantes para la clasificación de defectos superficiales.
 
-4. **La regularización L1 modifica el comportamiento del modelo, pero no resuelve por sí sola las dificultades de clasificación.** Aunque reduce la diferencia entre el accuracy de entrenamiento y validación respecto al modelo original, no consigue un desempeño satisfactorio en `SOLVENTPOP`.
+4. Las diferencias entre accuracy de entrenamiento y validación, así como el comportamiento de la función de pérdida, evidencian la importancia de estudiar la generalización y el sobreajuste.
 
-5. **La Functional API alcanza el mayor accuracy final de validación.** Sin embargo, este resultado no implica que sea superior en todas las categorías. Su mejor resultado individual se observa en `ORANGEPEEL`, mientras que `SOLVENTPOP` continúa siendo una clase problemática.
+5. El desbalance del conjunto de validación representa una limitación importante para interpretar el desempeño global de los modelos.
 
-6. **El sobreajuste debe considerarse durante el entrenamiento.** En los modelos entrenados durante 20 épocas se observan incrementos de `val_loss` respecto a sus valores mínimos, especialmente hacia el final del entrenamiento. Esto sugiere que es necesario estudiar estrategias de selección de épocas y regularización.
-
-En general, los experimentos muestran que las CNN pueden aprender características relevantes para la clasificación de defectos superficiales a partir de imágenes RGB. Sin embargo, los resultados también evidencian limitaciones relacionadas con el desbalance de clases y la similitud entre determinadas categorías.
+6. La comparación entre arquitecturas debe complementarse con métricas por categoría y análisis de errores para determinar qué defectos presentan mayores dificultades de identificación.
 
 ## Trabajo futuro
 
+- Corregir y verificar la correspondencia entre índices de clase y nombres en la evaluación.
+- Recalcular las matrices de confusión y las métricas por categoría.
+- Evaluar los modelos sobre el conjunto de prueba independiente.
 - Explorar regularización L2 y combinaciones L1 + L2.
-- Evaluar técnicas de aumento de datos (*Data Augmentation*), especialmente para las clases minoritarias.
-- Investigar estrategias de balanceo, como pesos por clase (*class weights*) y sobremuestreo.
-- Analizar ejemplos individuales de `SOLVENTPOP` para identificar patrones visuales que dificultan su clasificación.
+- Investigar estrategias adicionales de balanceo de clases.
 - Evaluar arquitecturas preentrenadas mediante Transfer Learning.
-- Incorporar métricas adicionales y análisis de errores por imagen.
-- Evaluar el modelo sobre un conjunto de prueba independiente.
-- Explorar la integración de información UV y multiespectral para mejorar la caracterización de defectos que no se distinguen adecuadamente mediante RGB.
+- Analizar las regiones de interés que presentan mayores dificultades de clasificación.
+- Explorar la incorporación de información UV y multiespectral para estudiar defectos que no son suficientemente distinguibles mediante imágenes RGB.
 
 ## Estructura del repositorio
 
@@ -213,13 +267,11 @@ CNN_Clasificacion_Defectos_Pintura/
 ├── README.md
 ├── .gitignore
 │
+├── learning_rate_search/
+│   └── cnn_lr_search_4_trials/
+│
 └── resultados_cnn/
     ├── 01_CNN_Original/
-    │   ├── historial.csv
-    │   ├── accuracy.png
-    │   ├── loss.png
-    │   └── matriz_confusion.png
-    │
     ├── 02_CNN_L1/
     ├── 03_CNN_Best_Learning_Rate/
     ├── 04_CNN_Functional_API/
@@ -229,7 +281,23 @@ CNN_Clasificacion_Defectos_Pintura/
     └── configuracion_learning_rate.json
 ```
 
-## Autor
-Proyecto académico y de experimentación en Deep Learning.
+## Tecnologías utilizadas
 
-**Herramientas principales:** Python, TensorFlow y Keras.
+- Python
+- TensorFlow
+- Keras
+- Keras Tuner
+- Roboflow
+- NumPy
+- Pandas
+- Matplotlib
+- Pillow
+- Scikit-learn
+- Jupyter Notebook
+- Visual Studio Code
+
+## Autor
+
+Proyecto académico y de experimentación en visión artificial y Deep Learning.
+
+**Herramientas principales:** Python, TensorFlow, Keras y Roboflow.
